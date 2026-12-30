@@ -1,0 +1,5 @@
+scenario,manual hours,assisted hours,net hours saved,manual seconds needed for target
+All comments | 10s,30.000,8.667,21.333,41.500
+All comments | 15s,30.000,12.000,18.000,46.500
+All comments | 30s,30.000,22.000,8.000,61.500
+Queue only | 60s,30.000,37.500,-7.500,84.750
