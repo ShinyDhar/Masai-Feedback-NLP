@@ -1,12 +1,23 @@
-# Which student comments need a second look?
+# Masai School | Reading the comments behind NPS
 
-**Masai School · Student feedback analytics · Synthetic reconstruction**
+At Masai, I used Python, spaCy, regular expressions and pandas to analyse free-text Net Promoter Score feedback. Reviewing responses by theme and tone helped the team identify recurring issues. I reported **19+ staff hours saved per month** on manual analysis. [Historical project description](https://github.com/ShinyDhar/Portfolio/blob/main/ShinyDhar_Portfolio.jsx)
 
-[Read the executed notebook](Feedback.ipynb) · [Inspect the generated records](data/semester.csv) · [Check the labour calculations](results/time_scenarios.csv)
+[Read the executed case study](Feedback.ipynb) · [Inspect the 17-field survey](data/semester.csv) · [Check the labour calculations](results/time_scenarios.csv)
 
-A student writes *“I felt comfortable asking for help. The grading seemed unfair.”* An automated system could misread the positive opening and bury the complaint. That happened in this simulation. The practical question is whether a course team should let the model decide what to skip or use it to suggest tags as they read.
+> **Data note** · The original responses and time logs are confidential. This reconstruction uses 2,400 synthetic semester records and new text models. Findings below describe the example. Course ratings cannot recover NPS, and the workload scenarios cannot verify the original saving.
 
-**Recommendation — pilot suggested tags with a human reading every comment.** In a test of 480 synthetic comments, a selective review policy sent 426 to staff and still missed 18 of the 254 comments containing criticism. The small reduction in reading volume gives little room for extra checking time.
+## What should reviewers see?
+
+A learner writes *“I felt comfortable asking for help. The grading seemed unfair.”* The classifier scores the comment as positive enough to skip. The course lead could miss a grading dispute.
+
+**Pilot suggested tags while keeping every comment visible.** The selective review policy sent 426 of 480 test comments to staff but still missed 13 assessment concerns and five support concerns.
+
+| Question | Evidence from the notebook | Decision |
+| --- | --- | --- |
+| Can one theme per comment work? | 1,347 comments span several themes. Pace and practice appear together 460 times. | Let a reviewer assign several owners. |
+| Would low ratings catch most problems? | Ratings of 1 or 2 capture 398 of 1,272 concerns. Another 438 appear alongside ratings of 4 or 5. | Read the text even when scores are high. |
+| Do marks explain complaints? | Concern rates are 51.5% in the lowest mark band and 52.7% in the highest. | Leave marks out of the review model. |
+| Can a rating safeguard repair the queue? | Adding all ratings of 3 or below leaves two concerns unread and saves only 31 reads. | Test faster tagging before reducing coverage. |
 
 ## What the model learned
 
@@ -15,7 +26,7 @@ A student writes *“I felt comfortable asking for help. The grading seemed unfa
 | Tag one or more themes | 0.166 | 0.881 | Recall for assessment was only 0.645 despite strong performance on pace. |
 | Classify positive, negative or mixed tone | 0.213 | 0.582 | The model tagged 42 of 115 negative comments as positive. |
 
-The pipeline compares word and character TF–IDF features with logistic regression. The training, development and test sets use distinct clause libraries. The models see only comment text after removing the course code. The test set includes typos and repeated phrases. These scores describe the generator and cannot establish performance with real students.
+The pipeline compares word and character TF–IDF features with logistic regression. The training, development and test sets use distinct clause libraries. The models see only comment text after removing the course code. The test set includes typos and repeated phrases. An exploratory keyword list achieved 0.949 theme macro F1 after exposure to the example vocabulary. Test it on fresh responses before choosing a tool.
 
 ### What staff would see
 
@@ -24,8 +35,6 @@ The pipeline compares word and character TF–IDF features with logistic regress
 Blue counts suggested tags on comments sent for review. Orange counts negative clauses for each theme in **all** test comments. One comment can mention multiple topics. A large queue can reflect praise, mixed tone, misclassification or audit workload. It cannot by itself establish how often learners encounter a problem.
 
 ## How the work relates to 19+ staff hours saved monthly
-
-**Historical context.** Shiny Dhar reports saving 19+ staff hours per month analysing free-text NPS responses at Masai using Python, spaCy, pandas and regular expressions. See the [public project description](https://github.com/ShinyDhar/Portfolio/blob/main/ShinyDhar_Portfolio.jsx). The original comments, production code and time logs remain outside this repository. The notebook reconstructs the decision using new models and synthetic semester feedback. The schema lacks an NPS recommendation score, so there is no NPS estimate.
 
 **Independent feasibility calculation.** Let *N* be monthly comments, *b* the seconds to read and tag one manually, *r* the fraction reviewed with assistance including audits, *a* the seconds per assisted review including corrections, and *h* fixed monthly staff hours for monitoring and reporting.
 
@@ -46,7 +55,7 @@ At 15 seconds, full coverage falls short of 19 hours. At one minute per queued c
 
 ## Data contract
 
-All sentences were written for the simulation. No historical learner data or comments were used. The generated semester file has **2,400 rows and 17 fields**. The volume, scales and distributions are illustrative assumptions.
+The semester file contains one row per learner. The separate labels file keeps reference annotations out of the 17 survey fields.
 
 | Fields | Meaning |
 |---|---|
@@ -60,13 +69,12 @@ All sentences were written for the simulation. No historical learner data or com
 
 ## Reproduce locally
 
-Use Python 3.10 in a clean virtual environment. From the repository root, run the commands below and choose **Restart Kernel and Run All Cells** in JupyterLab.
+Download the full repository and keep the folders together. The notebook includes all executed results. With Python 3.10 and the packages installed, it runs offline using the bundled files. From the project root run the commands below, then choose **Restart Kernel and Run All Cells** in JupyterLab.
 
 ```bash
 python -m pip install -r requirements.txt
-python generate.py
 python -m unittest -v
 python -m jupyterlab Feedback.ipynb
 ```
 
-The [generator](generate.py) uses seed 816 and the [clause library](clauses.txt). The [routing code](triage.py) uses seed 79 for audits. The [tests](test_feedback.py) check exact regeneration, schema, split isolation, text-only features, routing and the labour formula. No API key or private dataset is required.
+Optionally run `python generate.py` to recreate the bundled CSVs. The [generator](generate.py) uses seed 816 and the [clause library](clauses.txt). The [routing code](triage.py) uses seed 79 for audits. The [tests](test_feedback.py) check exact regeneration, schema, split isolation, text-only features, routing and the labour formula. No API key or private dataset is required.
